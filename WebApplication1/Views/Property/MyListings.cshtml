@@ -1,0 +1,201 @@
+﻿@model List<PropAi.Models.Property>
+
+@{
+    ViewData["Title"] = "My Listings";
+}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-700 mb-1" style="color:#1a1a2e;">
+            <i class="bi bi-list-ul me-2"></i> My Listings
+        </h3>
+        <p class="text-muted mb-0">
+            You have @Model.Count propert@(Model.Count == 1 ? "y" : "ies") listed
+        </p>
+    </div>
+    <a asp-action="Create" class="btn py-2 px-4"
+       style="background:#e94560;color:white;
+        border-radius:10px;font-weight:600;">
+        <i class="bi bi-plus-circle me-2"></i> Add New Property
+    </a>
+</div>
+
+<!-- No Properties -->
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <div style="font-size:80px;">🏠</div>
+        <h5 class="mt-3 fw-700" style="color:#1a1a2e;">
+            No properties yet
+        </h5>
+        <p class="text-muted">
+            Start by adding your first property listing
+        </p>
+        <a asp-action="Create" class="btn px-4 py-2"
+           style="background:#e94560;color:white;
+            border-radius:10px;font-weight:600;">
+            <i class="bi bi-plus-circle me-2"></i> Add Property
+        </a>
+    </div>
+}
+else
+{
+    <!-- Properties Table -->
+    <div class="card border-0 shadow-sm"
+         style="border-radius:16px;overflow:hidden;">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+
+                <!-- Table Header -->
+                <thead style="background:#1a1a2e;">
+                    <tr>
+                        <th style="color:white;padding:16px;
+                            font-weight:600;font-size:13px;">
+                            Property
+                        </th>
+                        <th style="color:white;padding:16px;
+                            font-weight:600;font-size:13px;">
+                            Location
+                        </th>
+                        <th style="color:white;padding:16px;
+                            font-weight:600;font-size:13px;">
+                            Type
+                        </th>
+                        <th style="color:white;padding:16px;
+                            font-weight:600;font-size:13px;">
+                            Area
+                        </th>
+                        <th style="color:white;padding:16px;
+                            font-weight:600;font-size:13px;">
+                            Price
+                        </th>
+                        <th style="color:white;padding:16px;
+                            font-weight:600;font-size:13px;">
+                            Listed
+                        </th>
+                        <th style="color:white;padding:16px;
+                            font-weight:600;font-size:13px;">
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+
+                <!-- Table Body -->
+                <tbody>
+                    @foreach (var property in Model)
+                    {
+                        <tr style="vertical-align:middle;">
+
+                            <!-- Property Image + Title -->
+                            <td style="padding:14px;">
+                                <div class="d-flex align-items-center gap-3">
+                                    @if (property.Images != null &&
+                                         property.Images.Any())
+                                    {
+                                        <img src="@property.Images.First().ImagePath"
+                                             style="width:55px;height:45px;
+                                        object-fit:cover;
+                                        border-radius:8px;" />
+                                    }
+                                    else
+                                    {
+                                        <div style="width:55px;height:45px;
+                                            background:#f0f0f0;
+                                            border-radius:8px;
+                                            display:flex;
+                                            align-items:center;
+                                            justify-content:center;">
+                                            <i class="bi bi-house"
+                                               style="color:#ccc;"></i>
+                                        </div>
+                                    }
+                                    <div>
+                                        <div class="fw-600"
+                                             style="font-size:14px;color:#1a1a2e;">
+                                            @property.Title
+                                        </div>
+                                        @if (property.CompanyProject != null)
+                                        {
+                                            <div class="text-muted"
+                                                 style="font-size:12px;">
+                                                @property.CompanyProject.Name
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Location -->
+                            <td style="padding:14px;font-size:13px;
+                                color:#555;">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                @property.Location
+                            </td>
+
+                            <!-- Type -->
+                            <td style="padding:14px;">
+                                <span class="badge"
+                                      style="background:#e94560;
+                                    border-radius:8px;
+                                    font-size:12px;
+                                    padding:5px 10px;">
+                                    @property.Type
+                                </span>
+                            </td>
+
+                            <!-- Area -->
+                            <td style="padding:14px;font-size:13px;
+                                color:#555;">
+                                @property.Area m²
+                            </td>
+
+                            <!-- Price -->
+                            <td style="padding:14px;">
+                                <span class="fw-700"
+                                      style="color:#e94560;font-size:14px;">
+                                    EGP @property.Price.ToString("N0")
+                                </span>
+                            </td>
+
+                            <!-- Date -->
+                            <td style="padding:14px;font-size:13px;
+                                color:#555;">
+                                @property.CreatedAt.ToString("dd MMM yyyy")
+                            </td>
+
+                            <!-- Actions -->
+                            <td style="padding:14px;">
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Details"
+                                       asp-route-id="@property.Id"
+                                       class="btn btn-sm"
+                                       style="background:#e8f4fd;color:#1565c0;
+                                        border-radius:8px;font-size:12px;">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit"
+                                       asp-route-id="@property.Id"
+                                       class="btn btn-sm"
+                                       style="background:#e8f5e9;color:#2e7d32;
+                                        border-radius:8px;font-size:12px;">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete"
+                                       asp-route-id="@property.Id"
+                                       class="btn btn-sm"
+                                       style="background:#ffe0e0;color:#e94560;
+                                        border-radius:8px;font-size:12px;">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+}

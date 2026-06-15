@@ -1,0 +1,147 @@
+﻿@model PropAi.ViewModels.Property.PropertyEditViewModel
+@{ ViewData["Title"] = "Edit Property"; }
+
+<div style="background:var(--navy);padding:48px 0 32px;">
+    <div class="lux-container">
+        <p class="lux-caption" style="color:var(--gold);">Seller Portal</p>
+        <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:400;color:var(--white);margin-top:8px;">
+            Edit Listing
+        </h1>
+    </div>
+</div>
+
+<div style="background:var(--beige);padding:48px 0 80px;margin-top:-20px;">
+    <div class="lux-container" style="max-width:760px;">
+        <div class="lux-card" style="padding:0;overflow:hidden;">
+
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <input asp-for="Id" type="hidden" />
+                <div asp-validation-summary="ModelOnly"
+                     style="background:#fff3f3;border-left:3px solid var(--danger);padding:14px 20px;font-size:13px;color:var(--danger);"></div>
+
+                <!-- Basic Info -->
+                <div style="padding:32px 36px;border-bottom:1px solid var(--border);">
+                    <p class="lux-caption" style="margin-bottom:4px;">Basic Information</p>
+                    <div style="height:2px;width:40px;background:var(--gold);border-radius:2px;margin-bottom:24px;"></div>
+
+                    <div style="margin-bottom:20px;">
+                        <label class="lux-label">Property Title</label>
+                        <input asp-for="Title" class="lux-input" />
+                        <span asp-validation-for="Title" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                    </div>
+
+                    <div style="margin-bottom:20px;">
+                        <label class="lux-label">Description</label>
+                        <textarea asp-for="Description" class="lux-input" rows="4" style="resize:vertical;"></textarea>
+                        <span asp-validation-for="Description" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                        <div>
+                            <label class="lux-label">Property Type</label>
+                            <select asp-for="Type" class="lux-input lux-select"
+                                    asp-items="Html.GetEnumSelectList<PropAi.Data.Enum.PropertyType>()"></select>
+                            <span asp-validation-for="Type" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                        </div>
+                        <div>
+                            <label class="lux-label">Area (m²)</label>
+                            <input asp-for="Area" type="number" class="lux-input" />
+                            <span asp-validation-for="Area" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="lux-label">Price (EGP)</label>
+                        <input asp-for="Price" type="number" class="lux-input" />
+                        <span asp-validation-for="Price" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div style="padding:32px 36px;border-bottom:1px solid var(--border);">
+                    <p class="lux-caption" style="margin-bottom:4px;">Location</p>
+                    <div style="height:2px;width:40px;background:var(--gold);border-radius:2px;margin-bottom:24px;"></div>
+
+                    <div style="margin-bottom:20px;">
+                        <label class="lux-label">City / Area</label>
+                        <input asp-for="Location" class="lux-input" />
+                        <span asp-validation-for="Location" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                        <div>
+                            <label class="lux-label">Latitude</label>
+                            <input asp-for="Lat" type="number" step="0.0001" class="lux-input" />
+                        </div>
+                        <div>
+                            <label class="lux-label">Longitude</label>
+                            <input asp-for="Lng" type="number" step="0.0001" class="lux-input" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Existing Images -->
+                @if (Model.ExistingImages != null && Model.ExistingImages.Any())
+                {
+                    <div style="padding:32px 36px;border-bottom:1px solid var(--border);">
+                        <p class="lux-caption" style="margin-bottom:4px;">Current Images</p>
+                        <div style="height:2px;width:40px;background:var(--gold);border-radius:2px;margin-bottom:20px;"></div>
+                        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                            @foreach (var img in Model.ExistingImages)
+                            {
+                                <img src="@img"
+                                     style="width:90px;height:68px;object-fit:cover;border-radius:10px;border:2px solid var(--border);" />
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- New Images -->
+                <div style="padding:32px 36px;border-bottom:1px solid var(--border);">
+                    <p class="lux-caption" style="margin-bottom:4px;">Replace / Add Images</p>
+                    <div style="height:2px;width:40px;background:var(--gold);border-radius:2px;margin-bottom:20px;"></div>
+
+                    <div style="border:2px dashed var(--border);border-radius:14px;padding:28px;text-align:center;cursor:pointer;transition:0.2s ease;"
+                         onclick="document.getElementById('newImgInput').click()"
+                         onmouseover="this.style.borderColor='var(--gold)'"
+                         onmouseout="this.style.borderColor='var(--border)'">
+                        <i class="bi bi-cloud-upload" style="font-size:28px;color:var(--gold);display:block;margin-bottom:8px;"></i>
+                        <div style="font-size:13px;color:var(--navy-muted);">Click to upload new images</div>
+                    </div>
+                    <input type="file" id="newImgInput" asp-for="NewImages" multiple accept="image/*"
+                           style="display:none;" onchange="previewNewImages(this)" />
+                    <div id="newImgPreview" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"></div>
+                </div>
+
+                <!-- Submit -->
+                <div style="padding:28px 36px;background:var(--beige);display:flex;gap:12px;justify-content:flex-end;">
+                    <a asp-action="MyListings" class="btn-lux btn-lux-outline">Cancel</a>
+                    <button type="submit" class="btn-lux btn-lux-gold">
+                        <i class="bi bi-check-lg me-2"></i>Save Changes
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        function previewNewImages(input) {
+            const preview = document.getElementById('newImgPreview');
+            preview.innerHTML = '';
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.cssText = 'width:80px;height:60px;object-fit:cover;border-radius:8px;border:2px solid var(--border);';
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+}

@@ -1,0 +1,51 @@
+﻿@model PropAi.ViewModels.Profile.EditProfileViewModel
+@{ ViewData["Title"] = "Edit Profile"; }
+
+<div style="background:var(--beige);min-height:80vh;display:flex;align-items:center;justify-content:center;padding:48px 20px;">
+    <div style="max-width:520px;width:100%;">
+
+        <div style="text-align:center;margin-bottom:36px;">
+            <p class="lux-caption">Account Settings</p>
+            <div class="lux-divider lux-divider-center"></div>
+            <h2 style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:400;margin-top:14px;">Edit Your Profile</h2>
+        </div>
+
+        <div class="lux-card" style="padding:44px;">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly"
+                     style="background:#fff3f3;border-left:3px solid var(--danger);border-radius:10px;padding:14px 16px;margin-bottom:24px;font-size:14px;color:var(--danger);display:none;" id="valSummary">
+                </div>
+
+                <div style="margin-bottom:24px;">
+                    <label asp-for="FullName" class="lux-label"></label>
+                    <input asp-for="FullName" class="lux-input" placeholder="Your full name" />
+                    <span asp-validation-for="FullName" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                </div>
+
+                <div style="margin-bottom:36px;">
+                    <label asp-for="Email" class="lux-label"></label>
+                    <input asp-for="Email" class="lux-input" placeholder="your@email.com" />
+                    <span asp-validation-for="Email" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                </div>
+
+                <div style="display:flex;gap:12px;">
+                    <button type="submit" class="btn-lux btn-lux-gold" style="flex:1;justify-content:center;">
+                        <i class="bi bi-check-lg me-2"></i>Save Changes
+                    </button>
+                    <a asp-action="Index" class="btn-lux btn-lux-outline" style="justify-content:center;">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        const vs = document.getElementById('valSummary');
+        if (vs && vs.querySelectorAll('li').length > 0) vs.style.display = 'block';
+    </script>
+}

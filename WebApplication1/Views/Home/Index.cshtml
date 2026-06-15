@@ -1,0 +1,308 @@
+﻿@model PropAi.ViewModels.Home.HomeViewModel
+@{ ViewData["Title"] = "PropAI — Discover Exceptional Living"; }
+
+<!-- ══ HERO ══════════════════════════════════════════════════ -->
+<section style="position:relative;height:88vh;min-height:580px;overflow:hidden;">
+    <img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1800&q=85"
+         style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:heroZoom 14s ease-in-out infinite alternate;"
+         alt="Luxury Villa" />
+    <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(28,43,58,0.82) 0%,rgba(28,43,58,0.55) 55%,rgba(28,43,58,0.15) 100%);"></div>
+
+    <div class="wrap" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:60px;">
+
+        <p class="t-label" style="color:var(--gold-light);margin-bottom:16px;">Egypt's Premier Smart Real Estate</p>
+
+        <h1 class="t-display" style="color:var(--white);max-width:580px;margin-bottom:14px;">
+            Discover<br/><em>Exceptional</em><br/>Living
+        </h1>
+
+        <p style="color:rgba(255,255,255,0.65);font-size:0.95rem;max-width:400px;line-height:1.8;margin-bottom:36px;">
+            Curated luxury properties across Egypt's most prestigious communities.
+        </p>
+
+        <!-- Search Bar -->
+        <form method="get" asp-controller="Property" asp-action="Index"
+              style="background:var(--white);border-radius:var(--radius-lg);display:flex;flex-wrap:wrap;max-width:820px;box-shadow:0 20px 60px rgba(28,43,58,0.25);overflow:hidden;">
+
+            <div style="flex:2;min-width:160px;padding:10px 18px;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;">
+                <div class="field-label" style="margin-bottom:3px;">Location</div>
+                <input name="location" style="border:none;outline:none;font-size:14px;font-family:var(--font);color:var(--navy);background:transparent;width:100%;" placeholder="New Cairo, Sheikh Zayed..." />
+            </div>
+
+            <div style="flex:1;min-width:120px;padding:10px 18px;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;">
+                <div class="field-label" style="margin-bottom:3px;">Property Type</div>
+                <select name="type" style="border:none;outline:none;font-size:14px;font-family:var(--font);color:var(--navy);background:transparent;width:100%;cursor:pointer;">
+                    <option value="">Any Type</option>
+                    <option value="0">Apartment</option>
+                    <option value="1">Villa</option>
+                    <option value="2">Duplex</option>
+                    <option value="3">Penthouse</option>
+                    <option value="4">Studio</option>
+                    <option value="5">Townhouse</option>
+                    <option value="6">Land</option>
+                </select>
+            </div>
+
+            <div style="flex:1;min-width:120px;padding:10px 18px;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;">
+                <div class="field-label" style="margin-bottom:3px;">Budget</div>
+                <input name="maxPrice" type="number" style="border:none;outline:none;font-size:14px;font-family:var(--font);color:var(--navy);background:transparent;width:100%;" placeholder="Max EGP" />
+            </div>
+
+            <div style="padding:8px 10px;display:flex;align-items:center;">
+                <button type="submit" class="btn btn-primary btn-lg" style="border-radius:var(--radius-sm);padding:12px 24px;white-space:nowrap;">
+                    <i class="bi bi-search me-1"></i> Search
+                </button>
+            </div>
+        </form>
+
+        <!-- Quick Tags -->
+        <div style="display:flex;gap:8px;margin-top:22px;flex-wrap:wrap;">
+            @foreach (var area in new[]{"New Cairo","Sheikh Zayed","North Coast","New Capital","Maadi"})
+            {
+                <a asp-controller="Property" asp-action="Index" asp-route-location="@area"
+                   style="background:rgba(255,255,255,0.15);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.25);color:rgba(255,255,255,0.9);padding:5px 16px;border-radius:20px;font-size:12px;font-weight:600;text-decoration:none;transition:var(--transition);"
+                   onmouseover="this.style.background='rgba(201,160,82,0.5)'"
+                   onmouseout="this.style.background='rgba(255,255,255,0.15)'">@area</a>
+            }
+        </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div style="position:absolute;bottom:28px;left:50%;animation:lux-bounce 2s infinite;text-align:center;color:rgba(255,255,255,0.4);">
+        <div style="width:1px;height:36px;background:rgba(255,255,255,0.25);margin:0 auto 6px;"></div>
+        <span style="font-size:9px;letter-spacing:2px;text-transform:uppercase;">Scroll</span>
+    </div>
+</section>
+
+<!-- ══ STATS ════════════════════════════════════════════════ -->
+<section style="background:var(--white);border-bottom:1px solid var(--border);">
+    <div class="wrap">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);">
+            @{
+                var totalProps = (Model?.FeaturedProperties?.Count ?? 0) + 20;
+            }
+            @foreach (var s in new[]{
+                new{n=totalProps+"+",       l="Verified Listings",  icon="bi-houses"},
+                new{n="6",                  l="Top Developers",     icon="bi-building"},
+                new{n="10+",                l="Prime Communities",  icon="bi-map"},
+                new{n="100%",               l="Verified Properties",icon="bi-shield-check"},
+            })
+            {
+                <div style="padding:28px 24px;text-align:center;border-right:1px solid var(--border);">
+                    <i class="bi @s.icon" style="font-size:20px;color:var(--gold);display:block;margin-bottom:8px;"></i>
+                    <div style="font-size:1.5rem;font-weight:800;color:var(--navy);letter-spacing:-0.02em;">@s.n</div>
+                    <div style="font-size:11px;color:var(--navy-muted);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px;">@s.l</div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ══ FEATURED PROPERTIES ══════════════════════════════════ -->
+<section style="padding:72px 0;background:var(--bg);">
+    <div class="wrap">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;">
+            <div>
+                <p class="t-label">Handpicked for You</p>
+                <div class="gold-line" style="margin:10px 0;"></div>
+                <h2 class="t-h1">Featured Properties</h2>
+            </div>
+            <a asp-controller="Property" asp-action="Index" class="btn btn-outline btn-sm">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        @if (Model?.FeaturedProperties != null && Model.FeaturedProperties.Any())
+        {
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;">
+                @foreach (var p in Model.FeaturedProperties.Take(4))
+                {
+                    <div class="prop-card card-hover">
+                        <div class="prop-card-img-wrap">
+                            @if (!string.IsNullOrEmpty(p.ImagePath))
+                            { <img src="@p.ImagePath" class="prop-card-img" alt="@p.Title" /> }
+                            else
+                            { <div style="height:200px;background:var(--bg-2);display:flex;align-items:center;justify-content:center;"><i class="bi bi-house" style="font-size:40px;color:var(--border-2);"></i></div> }
+                            <span class="prop-card-badge">@p.Type</span>
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                <form asp-controller="Wishlist" asp-action="Toggle" method="post" style="position:absolute;top:12px;right:12px;">
+                                    <input type="hidden" name="propertyId" value="@p.Id" />
+                                    <input type="hidden" name="returnUrl" value="/" />
+                                    <button type="submit" class="prop-card-wishlist"><i class="bi bi-heart"></i></button>
+                                </form>
+                            }
+                        </div>
+                        <div class="prop-card-body">
+                            <div class="prop-card-location"><i class="bi bi-geo-alt me-1"></i>@p.Location</div>
+                            <div class="prop-card-title">@p.Title</div>
+                            <div class="prop-card-specs">
+                                <span class="prop-card-spec"><i class="bi bi-aspect-ratio"></i> @p.Area m²</span>
+                                @if (!string.IsNullOrEmpty(p.CompanyName))
+                                { <span class="prop-card-spec"><i class="bi bi-building"></i> @p.CompanyName</span> }
+                            </div>
+                            <div class="prop-card-footer">
+                                <div class="t-price">EGP @p.Price.ToString("N0")</div>
+                                <a asp-controller="Property" asp-action="Details" asp-route-id="@p.Id"
+                                   class="btn btn-primary btn-sm">View →</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div style="text-align:center;padding:48px;color:var(--navy-muted);">
+                <i class="bi bi-houses" style="font-size:40px;display:block;margin-bottom:12px;color:var(--border-2);"></i>
+                No featured properties yet.
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ══ COMMUNITIES ══════════════════════════════════════════ -->
+<section style="padding:72px 0;background:var(--white);">
+    <div class="wrap">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;">
+            <div>
+                <p class="t-label">Where Do You Want to Live?</p>
+                <div class="gold-line" style="margin:10px 0;"></div>
+                <h2 class="t-h1">Top Communities</h2>
+            </div>
+            <a asp-controller="Community" asp-action="Index" class="btn btn-outline btn-sm">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+            @{
+                var communityData = new[]{
+                    new{name="New Cairo",    img="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=500&q=80", tag="Family",     props="120+"},
+                    new{name="Sheikh Zayed", img="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=500&q=80", tag="Luxury",     props="85+"},
+                    new{name="North Coast",  img="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=500&q=80", tag="Beach",      props="60+"},
+                    new{name="Ain Sokhna",   img="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=500&q=80", tag="Investment", props="40+"},
+                };
+            }
+            @foreach (var c in communityData)
+            {
+                <a asp-controller="Community" asp-action="Index"
+                   style="text-decoration:none;border-radius:var(--radius-lg);overflow:hidden;position:relative;height:260px;display:block;box-shadow:var(--shadow-sm);transition:var(--transition);"
+                   onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-md)'"
+                   onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='var(--shadow-sm)'">
+                    <img src="@c.img" style="width:100%;height:100%;object-fit:cover;" alt="@c.name" />
+                    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(28,43,58,0.85) 0%,rgba(28,43,58,0.05) 55%);"></div>
+                    <div style="position:absolute;bottom:0;left:0;right:0;padding:20px;">
+                        <span style="background:var(--gold);color:var(--white);font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px;">@c.tag</span>
+                        <div style="color:var(--white);font-size:1rem;font-weight:700;margin:7px 0 3px;">@c.name</div>
+                        <div style="color:rgba(255,255,255,0.65);font-size:11px;">@c.props properties</div>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ══ AI CTA ════════════════════════════════════════════════ -->
+<section style="background:var(--navy);padding:80px 0;">
+    <div class="wrap">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;">
+            <div>
+                <p class="t-label" style="color:var(--gold);">AI-Powered Matching</p>
+                <div class="gold-line" style="margin:12px 0 20px;"></div>
+                <h2 style="font-family:var(--font-serif);font-size:clamp(1.6rem,3vw,2.4rem);font-weight:400;color:var(--white);line-height:1.3;margin-bottom:18px;">
+                    Find Your Perfect<br/><em style="color:var(--gold);">Property Match</em>
+                </h2>
+                <p style="color:rgba(255,255,255,0.58);font-size:14px;line-height:1.85;margin-bottom:32px;max-width:400px;">
+                    Answer 4 quick questions. Our AI analyses thousands of listings and delivers a personalised compatibility score.
+                </p>
+                <a asp-controller="AIRecommendation" asp-action="Step1" class="btn btn-gold btn-lg">
+                    <i class="bi bi-stars me-2"></i>Start AI Match
+                </a>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                @foreach (var f in new[]{
+                    new{icon="bi-cash-coin",       title="Budget",    desc="Min & max range"},
+                    new{icon="bi-house-heart-fill", title="Lifestyle", desc="Family, luxury, beach"},
+                    new{icon="bi-bullseye",         title="Purpose",   desc="Live or invest"},
+                    new{icon="bi-geo-alt-fill",     title="Location",  desc="Preferred areas"},
+                })
+                {
+                    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:22px 20px;">
+                        <i class="bi @f.icon" style="font-size:22px;color:var(--gold);display:block;margin-bottom:10px;"></i>
+                        <div style="color:var(--white);font-weight:700;font-size:13px;margin-bottom:4px;">@f.title</div>
+                        <div style="color:rgba(255,255,255,0.45);font-size:12px;">@f.desc</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ MARKET INSIGHTS TEASER ═══════════════════════════════ -->
+@if (Model?.AvgPriceByLocation != null && Model.AvgPriceByLocation.Any())
+{
+    <section style="padding:72px 0;background:var(--bg);">
+        <div class="wrap">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;">
+                <div>
+                    <p class="t-label">Data-Driven Decisions</p>
+                    <div class="gold-line" style="margin:10px 0;"></div>
+                    <h2 class="t-h1">Market Insights</h2>
+                </div>
+                <a asp-controller="MarketInsights" asp-action="Index" class="btn btn-outline btn-sm">
+                    Full Report <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+                @foreach (var kv in Model.AvgPriceByLocation.Take(3))
+                {
+                    <div class="card" style="padding:24px;">
+                        <p class="t-label" style="margin-bottom:6px;">@kv.Key</p>
+                        <div style="font-family:var(--font-serif);font-size:1.6rem;color:var(--navy);margin:6px 0 4px;">EGP @kv.Value.ToString("N0")</div>
+                        <div style="font-size:11px;color:var(--navy-muted);margin-bottom:16px;">Average price per m²</div>
+                        <div class="gold-line"></div>
+                        <a asp-controller="MarketInsights" asp-action="Index"
+                           style="font-size:12px;color:var(--gold-dark);font-weight:600;text-decoration:none;display:block;margin-top:12px;">
+                            View analysis →
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- ══ FOOTER ═══════════════════════════════════════════════ -->
+<footer style="background:var(--navy);padding:60px 0 28px;">
+    <div class="wrap">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+                    <div style="width:30px;height:30px;background:var(--gold);border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--navy);font-size:15px;"><i class="bi bi-house-fill"></i></div>
+                    <span style="font-size:16px;font-weight:800;color:var(--white);">Prop<span style="color:var(--gold);">AI</span></span>
+                </div>
+                <p style="color:rgba(255,255,255,0.42);font-size:13px;line-height:1.85;max-width:240px;">Egypt's premium smart real estate platform powered by AI.</p>
+            </div>
+            @foreach (var col in new[]{
+                new{title="Explore",  links=new[]{("Properties","/Property/Index"),("Communities","/Community/Index"),("Market","/MarketInsights/Index"),("AI Match","/AIRecommendation/Step1")}},
+                new{title="Account",  links=new[]{("My Profile","/Profile/Index"),("Wishlist","/Wishlist/Index"),("Messages","/Messages/Index"),("Notifications","/Notification/Index")}},
+                new{title="Company",  links=new[]{("Developers","/DeveloperCompany/Index"),("Broker Portal","/Broker/Index"),("Register","/Account/Register"),("Login","/Account/Login")}},
+            })
+            {
+                <div>
+                    <div style="color:rgba(255,255,255,0.85);font-weight:700;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;">@col.title</div>
+                    @foreach (var l in col.links)
+                    {
+                        <a href="@l.Item2" style="display:block;color:rgba(255,255,255,0.42);font-size:13px;text-decoration:none;margin-bottom:10px;transition:color 0.2s;"
+                           onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='rgba(255,255,255,0.42)'">@l.Item1</a>
+                    }
+                </div>
+            }
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:24px;flex-wrap:wrap;gap:10px;">
+            <div style="color:rgba(255,255,255,0.25);font-size:12px;">© 2025 PropAI · All rights reserved</div>
+            <div style="color:var(--gold);font-size:11px;font-weight:600;letter-spacing:0.5px;">Cairo · New Cairo · North Coast · New Capital</div>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,36 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<PropAi.Models.User> UserManager
+@inject PropAi.Data.Service.INotificationService NotificationService
+
+@{
+    var userId = UserManager.GetUserId(User);
+    var unreadCount = await NotificationService.GetUnreadCountAsync(userId);
+}
+
+<div class="notification-bell dropdown">
+    <a href="#" class="nav-link" data-bs-toggle="dropdown">
+        <i class="bi bi-bell-fill" style="color:white;font-size:18px;"></i>
+        @if (unreadCount > 0)
+        {
+            <span class="notification-badge">@unreadCount</span>
+        }
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <div class="px-3 py-2 border-bottom">
+                <strong style="font-size:14px;">Notifications</strong>
+                @if (unreadCount > 0)
+                {
+                    <span class="badge bg-danger ms-2">@unreadCount new</span>
+                }
+            </div>
+        </li>
+        <li>
+            <a class="dropdown-item text-center py-3"
+               asp-controller="Notification" asp-action="Index"
+               style="font-size:13px;color:#e94560;">
+                View all notifications
+            </a>
+        </li>
+    </ul>
+</div>

@@ -1,0 +1,260 @@
+﻿```cshtml
+@model PropAi.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div style="min-height:100vh;display:grid;grid-template-columns:1fr 1fr;">
+
+    <!-- Left Side -->
+    <div style="position:relative;overflow:hidden;">
+        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=80"
+             alt="Luxury Property"
+             style="width:100%;height:100%;object-fit:cover;" />
+
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(15,23,42,.9),rgba(15,23,42,.5));"></div>
+
+        <div style="position:absolute;bottom:60px;left:50px;right:50px;color:white;">
+
+            <p style="color:#d4af37;letter-spacing:3px;text-transform:uppercase;font-size:12px;">
+                Welcome Back
+            </p>
+
+            <h1 style="font-family:'Playfair Display',serif;
+                font-size:3rem;
+                font-weight:400;
+                line-height:1.2;
+                margin:15px 0;">
+                Egypt's Premier<br />
+                Real Estate Platform
+            </h1>
+
+            <p style="color:rgba(255,255,255,.75);
+                font-size:15px;
+                line-height:1.8;">
+                Thousands of verified luxury listings and trusted agents
+                waiting to help you find your perfect property.
+            </p>
+
+            <div style="display:flex;gap:35px;margin-top:35px;">
+                <div>
+                    <h3 style="color:#d4af37;margin:0;">10K+</h3>
+                    <small>Properties</small>
+                </div>
+
+                <div>
+                    <h3 style="color:#d4af37;margin:0;">500+</h3>
+                    <small>Agents</small>
+                </div>
+
+                <div>
+                    <h3 style="color:#d4af37;margin:0;">24/7</h3>
+                    <small>Support</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side -->
+    <div style="background:#f8fafc;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        padding:50px;">
+
+        <div class="auth-card">
+
+            <!-- Logo -->
+            <div style="text-align:center;margin-bottom:35px;">
+
+                <div style="width:70px;
+                    height:70px;
+                    margin:auto;
+                    border-radius:20px;
+                    background:linear-gradient(135deg,#d4af37,#e7c86b);
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    box-shadow:0 10px 25px rgba(212,175,55,.25);">
+
+                    <i class="bi bi-house-fill"
+                       style="font-size:28px;color:#0f172a;"></i>
+                </div>
+
+                <h2 style="font-family:'Playfair Display',serif;
+                    font-size:2rem;
+                    margin-top:20px;
+                    color:#0f172a;">
+                    Sign In
+                </h2>
+
+                <p style="color:#6b7280;">
+                    Access your account and saved properties
+                </p>
+
+            </div>
+
+            <form asp-action="Login" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <!-- Email -->
+                <div style="margin-bottom:20px;">
+                    <label class="lux-label">Email Address</label>
+
+                    <div class="lux-input-wrapper">
+                        <i class="bi bi-envelope"></i>
+
+                        <input asp-for="Email"
+                               class="lux-input"
+                               placeholder="you@example.com" />
+                    </div>
+
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- Password -->
+                <div style="margin-bottom:20px;">
+                    <label class="lux-label">Password</label>
+
+                    <div class="lux-input-wrapper">
+                        <i class="bi bi-lock"></i>
+
+                        <input asp-for="Password"
+                               type="password"
+                               class="lux-input"
+                               placeholder="Enter your password" />
+                    </div>
+
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- Remember Me -->
+                <div style="display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    margin-bottom:25px;">
+
+                    <label style="display:flex;
+                        align-items:center;
+                        gap:8px;
+                        color:#6b7280;
+                        cursor:pointer;">
+
+                        <input asp-for="RememberMe"
+                               type="checkbox"
+                               style="accent-color:#d4af37;" />
+
+                        Remember me
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Sign In
+                </button>
+
+            </form>
+
+            <div style="text-align:center;
+                margin-top:25px;
+                color:#6b7280;">
+
+                Don't have an account?
+
+                <a asp-action="Register"
+                   style="color:#d4af37;
+                    font-weight:600;
+                    text-decoration:none;">
+                    Register Now
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+
+    .auth-card {
+        width: 100%;
+        max-width: 450px;
+        background: white;
+        padding: 45px;
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0,0,0,.08), 0 5px 10px rgba(0,0,0,.04);
+    }
+
+    .lux-label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .lux-input-wrapper {
+        position: relative;
+    }
+
+        .lux-input-wrapper i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+    .lux-input {
+        width: 100%;
+        height: 55px;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        background: #fafafa;
+        padding-left: 48px;
+        padding-right: 15px;
+        font-size: 15px;
+        transition: .3s;
+        outline: none;
+    }
+
+        .lux-input:focus {
+            background: white;
+            border-color: #d4af37;
+            box-shadow: 0 0 0 4px rgba(212,175,55,.15);
+        }
+
+    .btn-login {
+        width: 100%;
+        height: 56px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg,#d4af37,#e7c86b);
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: .3s;
+    }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212,175,55,.3);
+        }
+
+    @@media(max-width:992px) {
+        div[style*="grid-template-columns:1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+```

@@ -1,0 +1,102 @@
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4 fw-bold">Clients</h2>
+
+    <ul class="nav nav-tabs mb-4" id="clientTabs">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#buyers">Buyers</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#sellers">Sellers</a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Buyers Tab -->
+        <div class="tab-pane fade show active" id="buyers">
+            @if (ViewBag.Buyers != null && ((List<PropAi.Models.User>)ViewBag.Buyers).Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Deals</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var buyer in (List<PropAi.Models.User>)ViewBag.Buyers)
+                            {
+                                <tr>
+                                    <td>@buyer.FullName</td>
+                                    <td>@buyer.Email</td>
+                                    <td>@(buyer.BuyerDeals?.Count ?? 0)</td>
+                                    <td>
+                                        <a asp-controller="Messages"
+                                           asp-action="Conversation"
+                                           asp-route-receiverId="@buyer.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-chat-dots"></i> Message
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">No buyers found.</div>
+            }
+        </div>
+
+        <!-- Sellers Tab -->
+        <div class="tab-pane fade" id="sellers">
+            @if (ViewBag.Sellers != null && ((List<PropAi.Models.User>)ViewBag.Sellers).Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Listings</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var seller in (List<PropAi.Models.User>)ViewBag.Sellers)
+                            {
+                                <tr>
+                                    <td>@seller.FullName</td>
+                                    <td>@seller.Email</td>
+                                    <td>@(seller.Properties?.Count ?? 0)</td>
+                                    <td>
+                                        <a asp-controller="Messages"
+                                           asp-action="Conversation"
+                                           asp-route-receiverId="@seller.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-chat-dots"></i> Message
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">No sellers found.</div>
+            }
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,62 @@
+﻿@model PropAi.ViewModels.Contact.ScheduleViewingViewModel
+@{ ViewData["Title"] = "Schedule Viewing"; }
+
+<div style="background:var(--beige);min-height:80vh;display:flex;align-items:center;justify-content:center;padding:48px 20px;">
+    <div style="max-width:540px;width:100%;">
+
+        <div style="text-align:center;margin-bottom:36px;">
+            <div style="width:64px;height:64px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:26px;margin:0 auto 16px;">
+                <i class="bi bi-calendar3-event"></i>
+            </div>
+            <p class="lux-caption" style="margin-bottom:6px;">Book a Visit</p>
+            <h2 style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:400;">Schedule a Viewing</h2>
+            <div style="font-size:13px;color:var(--navy-muted);margin-top:4px;">with @Model.AgentName · Property #@Model.PropertyId</div>
+        </div>
+
+        <div class="lux-card" style="padding:40px;">
+            <form asp-action="ScheduleViewing" method="post">
+                <input type="hidden" asp-for="PropertyId" />
+                <input type="hidden" asp-for="AgentId" />
+                <input type="hidden" asp-for="AgentName" />
+
+                <div style="margin-bottom:20px;">
+                    <label class="lux-label">Preferred Date</label>
+                    <input asp-for="PreferredDate" type="date" class="lux-input"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="PreferredDate" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                </div>
+
+                <div style="margin-bottom:20px;">
+                    <label class="lux-label">Preferred Time</label>
+                    <select asp-for="PreferredTime" class="lux-input lux-select">
+                        <option value="">Select time slot</option>
+                        <option value="09:00 AM">09:00 AM</option>
+                        <option value="10:00 AM">10:00 AM</option>
+                        <option value="11:00 AM">11:00 AM</option>
+                        <option value="12:00 PM">12:00 PM</option>
+                        <option value="01:00 PM">01:00 PM</option>
+                        <option value="02:00 PM">02:00 PM</option>
+                        <option value="03:00 PM">03:00 PM</option>
+                        <option value="04:00 PM">04:00 PM</option>
+                        <option value="05:00 PM">05:00 PM</option>
+                    </select>
+                    <span asp-validation-for="PreferredTime" style="font-size:12px;color:var(--danger);display:block;margin-top:4px;"></span>
+                </div>
+
+                <div style="margin-bottom:32px;">
+                    <label class="lux-label">Notes (optional)</label>
+                    <textarea asp-for="Notes" class="lux-input" rows="3"
+                              style="resize:vertical;"
+                              placeholder="Any special requests or questions..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-lux btn-lux-gold" style="width:100%;justify-content:center;">
+                    <i class="bi bi-calendar-check me-2"></i>Confirm Viewing Request
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

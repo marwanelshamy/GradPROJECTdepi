@@ -1,0 +1,362 @@
+﻿@model PropAi.Models.Property
+@{
+    ViewData["Title"] = Model.Title;
+    var diff    = Model.PricePrediction != null ? Model.Price - Model.PricePrediction.PredictedPrice : 0;
+    var pct     = Model.PricePrediction != null && Model.PricePrediction.PredictedPrice > 0
+                  ? Math.Abs(diff / Model.PricePrediction.PredictedPrice * 100) : 0m;
+    var isUnder = diff < 0;
+    var d2      = diff;
+    var p2      = pct;
+    var und2    = isUnder;
+}
+
+<!-- ── Breadcrumb ─────────────────────────────────────────── -->
+<div style="background:var(--white);border-bottom:1px solid var(--border);padding:10px 0;">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--navy-muted);">
+            <a asp-controller="Home" asp-action="Index" style="color:var(--navy-muted);text-decoration:none;">Home</a>
+            <i class="bi bi-chevron-right" style="font-size:9px;"></i>
+            <a asp-controller="Property" asp-action="Index" style="color:var(--navy-muted);text-decoration:none;">Properties</a>
+            <i class="bi bi-chevron-right" style="font-size:9px;"></i>
+            <span style="color:var(--navy);">@Model.Title</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button style="width:32px;height:32px;border-radius:6px;border:1px solid var(--border);background:var(--white);color:var(--navy-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;" title="Share">
+                <i class="bi bi-share"></i>
+            </button>
+            @if (User.Identity.IsAuthenticated)
+            {
+                <form asp-controller="Wishlist" asp-action="Toggle" method="post">
+                    <input type="hidden" name="propertyId" value="@Model.Id" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                    <button type="submit" style="width:32px;height:32px;border-radius:6px;border:1px solid var(--border);background:var(--white);color:var(--navy-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;" title="Save">
+                        <i class="bi bi-heart"></i>
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ── Image Gallery ──────────────────────────────────────── -->
+<div style="background:var(--navy);position:relative;">
+    @if (Model.Images != null && Model.Images.Any())
+    {
+        <div style="height:480px;overflow:hidden;position:relative;">
+            <img src="@Model.Images.First().ImagePath" id="mainImg"
+                 style="width:100%;height:100%;object-fit:cover;opacity:0.9;" alt="@Model.Title" />
+            <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(28,43,58,0.5) 0%,transparent 60%);"></div>
+        </div>
+        @if (Model.Images.Count > 1)
+        {
+            <div style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:8px 14px;background:rgba(28,43,58,0.65);backdrop-filter:blur(8px);border-radius:10px;">
+                @foreach (var img in Model.Images.Take(6))
+                {
+                    <img src="@img.ImagePath"
+                         onclick="document.getElementById('mainImg').src='@img.ImagePath'"
+                         style="width:56px;height:40px;object-fit:cover;border-radius:5px;cursor:pointer;border:1.5px solid transparent;opacity:0.7;transition:var(--transition);"
+                         onmouseover="this.style.opacity='1';this.style.borderColor='var(--gold)'"
+                         onmouseout="this.style.opacity='0.7';this.style.borderColor='transparent'" />
+                }
+                @if (Model.Images.Count > 6)
+                {
+                    <div style="width:56px;height:40px;border-radius:5px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;color:var(--white);font-size:11px;font-weight:700;">+@(Model.Images.Count - 6)</div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div style="height:380px;display:flex;align-items:center;justify-content:center;">
+            <i class="bi bi-house" style="font-size:64px;color:rgba(255,255,255,0.15);"></i>
+        </div>
+    }
+</div>
+
+<!-- ── Tabs ───────────────────────────────────────────────── -->
+<div style="background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:60px;z-index:100;">
+    <div class="wrap">
+        <div style="display:flex;gap:0;overflow-x:auto;">
+            @foreach (var tab in new[]{"Overview","Photos","Map","Mortgage"})
+            {
+                <button onclick="showDetailTab('@tab.ToLower()')" id="dtab-@tab.ToLower()"
+                        style="padding:14px 20px;border:none;background:transparent;font-size:13px;font-weight:600;cursor:pointer;color:@(tab=="Overview" ? "var(--navy)" : "var(--navy-muted)");border-bottom:2px solid @(tab=="Overview" ? "var(--gold)" : "transparent");transition:var(--transition);white-space:nowrap;font-family:var(--font);">
+                    @tab
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ── Main Content ───────────────────────────────────────── -->
+<div style="background:var(--bg);padding:32px 0 80px;">
+    <div class="wrap">
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start;">
+
+            <!-- ══ LEFT ════════════════════════════════════════ -->
+            <div>
+
+                <!-- Overview Tab -->
+                <div id="dtab-overview-content">
+
+                    <!-- Title Card -->
+                    <div class="card" style="padding:28px;margin-bottom:20px;">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+                            <div style="flex:1;">
+                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                                    <span class="tag">@Model.Type</span>
+                                    @if (Model.PricePrediction != null)
+                                    {
+                                        <span style="background:rgba(201,160,82,0.12);color:var(--gold-dark);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.5px;">
+                                            @pct.ToString("F0")% AI Match
+                                        </span>
+                                    }
+                                </div>
+                                <h1 style="font-family:var(--font-serif);font-size:clamp(1.4rem,2.5vw,2rem);font-weight:400;color:var(--navy);margin-bottom:8px;line-height:1.25;">@Model.Title</h1>
+                                <div style="color:var(--gold-dark);font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px;">
+                                    <i class="bi bi-geo-alt-fill"></i>@Model.Location
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-size:11px;color:var(--navy-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Listed Price</div>
+                                <div style="font-family:var(--font-serif);font-size:1.8rem;font-weight:400;color:var(--navy);">EGP @Model.Price.ToString("N0")</div>
+                                @if (Model.PricePrediction != null)
+                                {
+                                    <div style="font-size:11px;color:var(--navy-muted);margin-top:3px;">
+                                        AI Est: <strong style="color:var(--gold-dark);">EGP @Model.PricePrediction.PredictedPrice.ToString("N0")</strong>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div style="height:1px;background:var(--border);margin:20px 0;"></div>
+
+                        <!-- Specs -->
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+                            @foreach (var spec in new[]{
+                                new{icon="bi-aspect-ratio", val=Model.Area+" m²",               label="Area"},
+                                new{icon="bi-tag",           val=Model.Type.ToString(),          label="Type"},
+                                new{icon="bi-calendar3",     val=Model.CreatedAt.ToString("MMM yyyy"), label="Listed"},
+                            })
+                            {
+                                <div style="background:var(--bg);border-radius:var(--radius-sm);padding:14px;text-align:center;">
+                                    <i class="bi @spec.icon" style="font-size:18px;color:var(--gold);display:block;margin-bottom:6px;"></i>
+                                    <div style="font-weight:700;font-size:0.95rem;color:var(--navy);">@spec.val</div>
+                                    <div style="font-size:10px;color:var(--navy-muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px;">@spec.label</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="card" style="padding:28px;margin-bottom:20px;">
+                        <p class="t-label" style="margin-bottom:6px;">About This Property</p>
+                        <div class="gold-line" style="margin-bottom:16px;"></div>
+                        <p style="color:var(--navy-muted);line-height:1.9;font-size:14px;">@Model.Description</p>
+                    </div>
+
+                    <!-- AI Insights -->
+                    @if (Model.PricePrediction != null)
+                    {
+                        <div style="background:var(--navy);border-radius:var(--radius-lg);padding:28px;margin-bottom:20px;">
+                            <p class="t-label" style="color:var(--gold);margin-bottom:6px;">AI Insights</p>
+                            <div class="gold-line" style="margin-bottom:16px;"></div>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+                                <div style="background:rgba(255,255,255,0.06);border-radius:var(--radius-sm);padding:16px;text-align:center;">
+                                    <div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">AI Valuation</div>
+                                    <div style="font-size:1.1rem;font-weight:700;color:var(--gold);">EGP @Model.PricePrediction.PredictedPrice.ToString("N0")</div>
+                                </div>
+                                <div style="background:rgba(255,255,255,0.06);border-radius:var(--radius-sm);padding:16px;text-align:center;">
+                                    <div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">vs Market</div>
+                                    <div style="font-size:1.1rem;font-weight:700;color:@(und2 ? "#4CAF50" : "#FF7043");">@(und2 ? "▼" : "▲") @p2.ToString("F1")%</div>
+                                </div>
+                                <div style="background:rgba(255,255,255,0.06);border-radius:var(--radius-sm);padding:16px;text-align:center;">
+                                    <div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Verdict</div>
+                                    <div style="font-size:1rem;font-weight:700;color:@(und2 ? "#4CAF50" : "#FF7043");">@(und2 ? "Good Value" : "Above Market")</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Map -->
+                    <div class="card" style="padding:20px;margin-bottom:20px;" id="dtab-map-content" style="display:none;">
+                        <p class="t-label" style="margin-bottom:6px;">Location</p>
+                        <div class="gold-line" style="margin-bottom:14px;"></div>
+                        <div id="map" data-lat="@Model.Lat" data-lng="@Model.Lng" data-title="@Model.Title" style="border-radius:var(--radius-sm);"></div>
+                    </div>
+
+                    <!-- Virtual Tour -->
+                    @if (Model.VirtualTours != null && Model.VirtualTours.Any())
+                    {
+                        <div class="card" style="padding:20px;margin-bottom:20px;">
+                            <p class="t-label" style="margin-bottom:6px;">Virtual Tour</p>
+                            <div class="gold-line" style="margin-bottom:14px;"></div>
+                            <video controls style="width:100%;border-radius:var(--radius-sm);">
+                                <source src="@Model.VirtualTours.First().FilePath" />
+                            </video>
+                        </div>
+                    }
+
+                    <!-- Mortgage Calculator -->
+                    <div class="card" style="padding:28px;" id="dtab-mortgage-content">
+                        <p class="t-label" style="margin-bottom:6px;">Mortgage Calculator</p>
+                        <div class="gold-line" style="margin-bottom:20px;"></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+                            <div>
+                                <div class="field-label">Property Price (EGP)</div>
+                                <input type="number" id="cPrice" class="field" value="@Model.Price" oninput="calcMort()" />
+                            </div>
+                            <div>
+                                <div class="field-label">Down Payment (%)</div>
+                                <input type="number" id="cDown" class="field" value="20" oninput="calcMort()" />
+                            </div>
+                            <div>
+                                <div class="field-label">Interest Rate (%)</div>
+                                <input type="number" id="cRate" class="field" value="12" step="0.1" oninput="calcMort()" />
+                            </div>
+                            <div>
+                                <div class="field-label">Term (Years)</div>
+                                <input type="number" id="cYears" class="field" value="20" oninput="calcMort()" />
+                            </div>
+                        </div>
+                        <div style="background:var(--navy);border-radius:var(--radius-sm);padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                            <div style="text-align:center;">
+                                <div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Monthly Payment</div>
+                                <div id="cMonthly" style="font-family:var(--font-serif);font-size:1.5rem;color:var(--gold);">—</div>
+                            </div>
+                            <div style="text-align:center;">
+                                <div style="font-size:10px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Loan Amount</div>
+                                <div id="cLoan" style="font-family:var(--font-serif);font-size:1.5rem;color:var(--white);">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ══ RIGHT COLUMN ════════════════════════════════ -->
+            <div style="position:sticky;top:120px;">
+
+                <!-- Price + Actions -->
+                <div class="card" style="padding:22px;margin-bottom:14px;">
+                    <div style="font-size:10px;color:var(--navy-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;">Listed Price</div>
+                    <div style="font-family:var(--font-serif);font-size:1.7rem;font-weight:400;color:var(--navy);margin-bottom:18px;">EGP @Model.Price.ToString("N0")</div>
+
+                    @if (User.Identity.IsAuthenticated && User.IsInRole("Buyer"))
+                    {
+                        <a asp-controller="Messages" asp-action="Conversation" asp-route-receiverId="@Model.SellerId"
+                           class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:8px;">
+                            <i class="bi bi-chat-dots me-2"></i>Message Agent
+                        </a>
+                        <a asp-controller="Contact" asp-action="ScheduleViewing"
+                           asp-route-propertyId="@Model.Id" asp-route-agentId="@Model.SellerId"
+                           class="btn btn-gold" style="width:100%;justify-content:center;margin-bottom:8px;">
+                            <i class="bi bi-calendar3-event me-2"></i>Schedule Viewing
+                        </a>
+                        <form asp-controller="Wishlist" asp-action="Toggle" method="post">
+                            <input type="hidden" name="propertyId" value="@Model.Id" />
+                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                            <button type="submit" class="btn btn-outline" style="width:100%;justify-content:center;">
+                                <i class="bi bi-heart me-2"></i>Save to Wishlist
+                            </button>
+                        </form>
+                    }
+                    else if (!User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary" style="width:100%;justify-content:center;">
+                            Login to Enquire
+                        </a>
+                    }
+                </div>
+
+                <!-- Agent -->
+                @if (Model.Seller != null)
+                {
+                    <div class="card" style="padding:20px;margin-bottom:14px;">
+                        <div style="font-size:10px;color:var(--navy-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Agent</div>
+                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                            <div style="width:44px;height:44px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;">
+                                @Model.Seller.FullName?.Substring(0,1).ToUpper()
+                            </div>
+                            <div>
+                                <div style="font-weight:700;font-size:14px;color:var(--navy);">@Model.Seller.FullName</div>
+                                <div style="font-size:11px;color:var(--navy-muted);">Property Consultant</div>
+                            </div>
+                        </div>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <a asp-controller="Messages" asp-action="Conversation" asp-route-receiverId="@Model.SellerId"
+                               class="btn btn-outline btn-sm" style="width:100%;justify-content:center;">
+                                <i class="bi bi-chat-dots me-1"></i> Message
+                            </a>
+                        }
+                    </div>
+                }
+
+                <!-- Developer -->
+                @if (Model.CompanyProject?.DeveloperCompany != null)
+                {
+                    <div class="card" style="padding:20px;margin-bottom:14px;">
+                        <div style="font-size:10px;color:var(--navy-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Developer</div>
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+                            <img src="@Model.CompanyProject.DeveloperCompany.LogoPath"
+                                 style="width:44px;height:44px;object-fit:contain;border-radius:8px;border:1px solid var(--border);" />
+                            <div>
+                                <div style="font-weight:700;font-size:13px;color:var(--navy);">@Model.CompanyProject.DeveloperCompany.Name</div>
+                                <div style="font-size:11px;color:var(--navy-muted);">@Model.CompanyProject.Name</div>
+                            </div>
+                        </div>
+                        <a asp-controller="DeveloperCompany" asp-action="Profile" asp-route-id="@Model.CompanyProject.DeveloperCompany.Id"
+                           class="btn btn-outline btn-sm" style="width:100%;justify-content:center;">
+                            View Developer →
+                        </a>
+                    </div>
+                }
+
+                <!-- Compare -->
+                <div class="card" style="padding:16px;">
+                    <form asp-controller="Compare" asp-action="Add" method="post">
+                        <input type="hidden" name="propertyId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;">
+                            <i class="bi bi-bar-chart-steps me-2"></i>Add to Compare
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="~/css/map.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="~/js/map.js"></script>
+    <script>
+        function showDetailTab(id) {
+            document.querySelectorAll('[id^="dtab-"]').forEach(btn => {
+                if (!btn.id.endsWith('-content')) {
+                    btn.style.color = 'var(--navy-muted)';
+                    btn.style.borderBottomColor = 'transparent';
+                }
+            });
+            var b = document.getElementById('dtab-' + id);
+            if (b) { b.style.color = 'var(--navy)'; b.style.borderBottomColor = 'var(--gold)'; }
+        }
+
+        function calcMort() {
+            var P = parseFloat(document.getElementById('cPrice').value)  || 0;
+            var d = parseFloat(document.getElementById('cDown').value)   || 20;
+            var r = parseFloat(document.getElementById('cRate').value)   || 12;
+            var n = parseFloat(document.getElementById('cYears').value)  || 20;
+            var loan = P * (1 - d / 100);
+            var mr = r / 100 / 12, nm = n * 12;
+            document.getElementById('cLoan').textContent = 'EGP ' + loan.toLocaleString('en-EG', {maximumFractionDigits:0});
+            if (mr === 0) { document.getElementById('cMonthly').textContent = 'EGP ' + (loan/nm).toLocaleString('en-EG',{maximumFractionDigits:0}); return; }
+            var m = loan * (mr * Math.pow(1+mr,nm)) / (Math.pow(1+mr,nm)-1);
+            document.getElementById('cMonthly').textContent = 'EGP ' + m.toLocaleString('en-EG',{maximumFractionDigits:0});
+        }
+        calcMort();
+    </script>
+}

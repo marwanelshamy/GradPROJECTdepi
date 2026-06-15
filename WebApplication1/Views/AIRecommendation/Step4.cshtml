@@ -1,0 +1,60 @@
+﻿@model PropAi.ViewModels.AIRecommendation.StepFourViewModel
+@{ ViewData["Title"] = "AI Match — Areas"; }
+
+<div style="background:var(--bg);min-height:80vh;padding:48px 0;">
+<div class="wrap-sm">
+
+    <div class="steps" style="margin-bottom:40px;">
+        <div class="step done"><div class="step-dot"><i class="bi bi-check" style="font-size:11px;"></i></div><span class="step-label">Budget</span></div>
+        <div class="step-line"></div>
+        <div class="step done"><div class="step-dot"><i class="bi bi-check" style="font-size:11px;"></i></div><span class="step-label">Lifestyle</span></div>
+        <div class="step-line"></div>
+        <div class="step done"><div class="step-dot"><i class="bi bi-check" style="font-size:11px;"></i></div><span class="step-label">Purpose</span></div>
+        <div class="step-line"></div>
+        <div class="step active"><div class="step-dot">4</div><span class="step-label">Areas</span></div>
+    </div>
+
+    <div class="card" style="padding:36px;max-width:620px;margin:0 auto;">
+        <p class="t-label" style="margin-bottom:6px;">Step 4 of 4</p>
+        <div class="gold-line" style="margin-bottom:16px;"></div>
+        <h2 style="font-family:var(--font-serif);font-size:1.5rem;font-weight:400;margin-bottom:8px;">Preferred Locations</h2>
+        <p style="color:var(--navy-muted);font-size:13px;margin-bottom:24px;">Select all areas you'd consider living or investing in.</p>
+
+        <form asp-action="Step4" method="post">
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px;">
+                @foreach (var area in new[]{"New Cairo","Sheikh Zayed","North Coast","New Capital","Maadi","Zamalek","6th of October","Heliopolis","Ain Sokhna","Nasr City","Al Rehab","Obour"})
+                {
+                    <label style="cursor:pointer;display:flex;align-items:center;gap:7px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);transition:var(--transition);font-size:12px;font-weight:600;color:var(--navy-muted);"
+                           onmouseover="if(!this.querySelector('input').checked){this.style.borderColor='var(--border-2)';}"
+                           onmouseout="if(!this.querySelector('input').checked){this.style.borderColor='var(--border)';}">
+                        <input type="checkbox" name="PreferredAreas" value="@area"
+                               style="accent-color:var(--gold);width:14px;height:14px;flex-shrink:0;"
+                               onchange="toggleAreaChip(this)" />
+                        <span>@area</span>
+                    </label>
+                }
+            </div>
+            <button type="submit" class="btn btn-gold btn-lg" style="width:100%;justify-content:center;">
+                <i class="bi bi-stars me-2"></i>Find My Matches
+            </button>
+        </form>
+    </div>
+</div>
+</div>
+
+@section Scripts {
+<script>
+function toggleAreaChip(cb) {
+    var label = cb.closest('label');
+    if (cb.checked) {
+        label.style.borderColor = 'var(--gold)';
+        label.style.background = 'rgba(201,160,82,0.08)';
+        label.style.color = 'var(--gold-dark)';
+    } else {
+        label.style.borderColor = 'var(--border)';
+        label.style.background = 'transparent';
+        label.style.color = 'var(--navy-muted)';
+    }
+}
+</script>
+}

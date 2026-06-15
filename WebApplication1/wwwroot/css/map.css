@@ -1,0 +1,41 @@
+/* ─────────────────────────────────────────────────────────────
+   PropAI — Map Styles (Leaflet)
+───────────────────────────────────────────────────────────── */
+
+/* Single property map — Details page */
+#map {
+    height: 250px;
+    width: 100%;
+    border-radius: 12px;
+    z-index: 0;
+}
+
+/* All properties map — Index page */
+#map-all {
+    height: 480px;
+    width: 100%;
+    border-radius: 16px;
+    z-index: 0;
+}
+
+/* Leaflet popup styling to match PropAI theme */
+.leaflet-popup-content-wrapper {
+    border-radius: 12px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+.leaflet-popup-content {
+    margin: 14px 16px !important;
+}
+
+.leaflet-popup-tip {
+    background: white !important;
+}
+
+/* Hide default Leaflet attribution branding a bit */
+.leaflet-control-attribution {
+    font-size: 10px !important;
+    opacity: 0.7;
+}

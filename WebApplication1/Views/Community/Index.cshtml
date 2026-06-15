@@ -1,0 +1,85 @@
+﻿@model List<PropAi.ViewModels.Community.CommunityCardViewModel>
+@{
+    ViewData["Title"] = "Communities";
+    var fallbacks = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
+        { "New Cairo",    "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&q=80" },
+        { "Sheikh Zayed","https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=600&q=80" },
+        { "North Coast", "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=600&q=80" },
+        { "New Capital",  "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80" },
+        { "Maadi",        "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80" },
+        { "Zamalek",      "https://images.unsplash.com/photo-1613977257363-707ba9348227?w=600&q=80" },
+        { "Ain Sokhna",   "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=600&q=80" },
+    };
+}
+
+<!-- Header -->
+<div style="background:var(--white);border-bottom:1px solid var(--border);padding:28px 0;">
+    <div class="wrap">
+        <p class="t-label" style="margin-bottom:6px;">Where Do You Want to Live?</p>
+        <div class="gold-line" style="margin-bottom:12px;"></div>
+        <h1 style="font-family:var(--font-serif);font-size:1.8rem;font-weight:400;color:var(--navy);">Top Communities</h1>
+        <p style="color:var(--navy-muted);font-size:13px;margin-top:6px;">Explore Egypt's most prestigious residential areas</p>
+    </div>
+</div>
+
+<div style="background:var(--bg);padding:40px 0 72px;">
+    <div class="wrap">
+
+        @{
+            // Use DB data if available, else use static fallback
+            var hasData = Model != null && Model.Any();
+            var staticComs = new[]{
+                new{id=0, name="New Cairo",    tag="Family",     props=120, price=22000m},
+                new{id=0, name="Sheikh Zayed", tag="Luxury",     props=85,  price=19000m},
+                new{id=0, name="North Coast",  tag="Beach",      props=60,  price=20000m},
+                new{id=0, name="Ain Sokhna",   tag="Investment", props=40,  price=15000m},
+            };
+        }
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;">
+
+            @if (hasData)
+            {
+                @foreach (var c in Model)
+                {
+                    var img = (!string.IsNullOrEmpty(c.ImagePath) && c.ImagePath.StartsWith("http"))
+                        ? c.ImagePath
+                        : (fallbacks.ContainsKey(c.Name) ? fallbacks[c.Name] : fallbacks.Values.First());
+
+                    <a asp-action="Details" asp-route-id="@c.Id"
+                       style="text-decoration:none;border-radius:var(--radius-lg);overflow:hidden;position:relative;height:300px;display:block;box-shadow:var(--shadow-sm);transition:var(--transition);"
+                       onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-md)'"
+                       onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='var(--shadow-sm)'">
+                        <img src="@img" style="width:100%;height:100%;object-fit:cover;" alt="@c.Name" />
+                        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(28,43,58,0.88) 0%,rgba(28,43,58,0.05) 55%);"></div>
+                        <div style="position:absolute;bottom:0;left:0;right:0;padding:20px;">
+                            <span style="background:var(--gold);color:var(--white);font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px;">@c.Lifestyle</span>
+                            <div style="color:var(--white);font-weight:700;font-size:1rem;margin:7px 0 4px;">@c.Name</div>
+                            <div style="color:rgba(255,255,255,0.65);font-size:11px;">@c.TotalProperties properties · EGP @c.AveragePricePerM2.ToString("N0")/m²</div>
+                        </div>
+                    </a>
+                }
+            }
+            else
+            {
+                @foreach (var c in staticComs)
+                {
+                    var img = fallbacks.ContainsKey(c.name) ? fallbacks[c.name] : fallbacks.Values.First();
+                    <a asp-action="Index"
+                       style="text-decoration:none;border-radius:var(--radius-lg);overflow:hidden;position:relative;height:300px;display:block;box-shadow:var(--shadow-sm);transition:var(--transition);"
+                       onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow-md)'"
+                       onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='var(--shadow-sm)'">
+                        <img src="@img" style="width:100%;height:100%;object-fit:cover;" alt="@c.name" />
+                        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(28,43,58,0.88) 0%,rgba(28,43,58,0.05) 55%);"></div>
+                        <div style="position:absolute;bottom:0;left:0;right:0;padding:20px;">
+                            <span style="background:var(--gold);color:var(--white);font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px;">@c.tag</span>
+                            <div style="color:var(--white);font-weight:700;font-size:1rem;margin:7px 0 4px;">@c.name</div>
+                            <div style="color:rgba(255,255,255,0.65);font-size:11px;">@c.props properties · EGP @c.price.ToString("N0")/m²</div>
+                        </div>
+                    </a>
+                }
+            }
+        </div>
+
+    </div>
+</div>

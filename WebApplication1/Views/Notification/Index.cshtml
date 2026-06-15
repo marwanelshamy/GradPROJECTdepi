@@ -1,0 +1,74 @@
+﻿@model List<PropAi.ViewModels.Notification.NotificationViewModel>
+@{ ViewData["Title"] = "Notifications"; }
+
+<div style="background:var(--navy);padding:48px 0 32px;">
+    <div class="lux-container">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+            <div>
+                <p class="lux-caption" style="color:var(--gold);">Updates</p>
+                <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:400;color:var(--white);margin-top:8px;">
+                    Notifications
+                    @{ var unread = Model.Count(n => !n.IsRead); }
+                    @if (unread > 0)
+                    {
+                        <span style="font-size:1rem;font-weight:400;color:var(--gold);margin-left:10px;">@unread unread</span>
+                    }
+                </h1>
+            </div>
+            @if (Model.Any(n => !n.IsRead))
+            {
+                <form asp-action="MarkAllAsRead" method="post">
+                    <button type="submit" class="btn-lux btn-lux-gold btn-lux-sm">
+                        <i class="bi bi-check-all me-2"></i>Mark All Read
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<div style="background:var(--beige);padding:40px 0 80px;margin-top:-20px;">
+    <div class="lux-container" style="max-width:720px;">
+
+        @if (!Model.Any())
+        {
+            <div class="lux-card" style="padding:80px;text-align:center;">
+                <i class="bi bi-bell-slash" style="font-size:48px;color:var(--border);display:block;margin-bottom:20px;"></i>
+                <h3 style="font-family:'Playfair Display',serif;font-weight:400;margin-bottom:10px;">No notifications</h3>
+                <p style="color:var(--navy-muted);">You're all caught up.</p>
+            </div>
+        }
+        else
+        {
+            <div class="lux-card" style="overflow:hidden;padding:0;">
+                @foreach (var n in Model)
+                {
+                    <div class="notif-item @(!n.IsRead ? "unread" : "")">
+                        <div style="width:38px;height:38px;border-radius:10px;background:@(!n.IsRead ? "rgba(200,164,107,0.15)" : "var(--beige)");display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-bell" style="font-size:16px;color:@(!n.IsRead ? "var(--gold)" : "var(--navy-muted)");"></i>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="font-size:14px;color:var(--navy);line-height:1.5;margin-bottom:4px;@(!n.IsRead ? "font-weight:600;" : "")">
+                                @n.Message
+                            </div>
+                            <div style="font-size:11px;color:var(--navy-muted);">
+                                @n.CreatedAt.ToString("dd MMM yyyy · hh:mm tt")
+                            </div>
+                        </div>
+                        @if (!n.IsRead)
+                        {
+                            <form asp-action="MarkAsRead" method="post" style="flex-shrink:0;">
+                                <input type="hidden" name="id" value="@n.Id" />
+                                <button type="submit" class="btn-lux btn-lux-outline btn-lux-sm"
+                                        style="font-size:11px;padding:6px 14px;">
+                                    Mark Read
+                                </button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+    </div>
+</div>

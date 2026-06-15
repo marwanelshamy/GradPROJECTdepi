@@ -1,0 +1,185 @@
+﻿@model PropAi.ViewModels.Broker.BrokerDashboardViewModel
+@{ ViewData["Title"] = "Broker Dashboard"; }
+
+<!-- ── Header ───────────────────────────────────────────────── -->
+<div style="background:var(--navy);padding:48px 0 80px;position:relative;overflow:hidden;">
+    <div style="position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;border:1px solid rgba(200,164,107,0.1);pointer-events:none;"></div>
+    <div class="lux-container" style="position:relative;z-index:1;">
+        <p class="lux-caption" style="color:var(--gold);">Broker Portal</p>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;">
+            <h1 style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:400;color:var(--white);">
+                Dashboard
+            </h1>
+            <div style="display:flex;gap:10px;">
+                <a asp-action="Listings" class="btn-lux btn-lux-outline"
+                   style="border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.85);">
+                    <i class="bi bi-house-check me-2"></i>Listings
+                </a>
+                <a asp-action="Reports" class="btn-lux btn-lux-gold">
+                    <i class="bi bi-bar-chart me-2"></i>Reports
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="background:var(--beige);padding:0 0 80px;margin-top:-32px;">
+    <div class="lux-container">
+
+        <!-- ── Stats Cards ──────────────────────────────────── -->
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:40px;">
+            @foreach (var s in new[] {
+                new { n = Model.TotalProperties.ToString(), label = "Properties",      icon = "bi-houses",           color = "#C8A46B" },
+                new { n = Model.TotalDeals.ToString(),      label = "Total Deals",     icon = "bi-briefcase",        color = "#1F2A37" },
+                new { n = Model.PendingDeals.ToString(),    label = "Pending Deals",   icon = "bi-hourglass-split",  color = "#E65100" },
+                new { n = Model.TotalBuyers.ToString(),     label = "Buyers",          icon = "bi-person-check",     color = "#1565C0" },
+                new { n = Model.TotalSellers.ToString(),    label = "Sellers",         icon = "bi-person-badge",     color = "#2E7D32" },
+            })
+            {
+                <div class="lux-card" style="padding:24px;text-align:center;">
+                    <div style="width:44px;height:44px;border-radius:12px;background:rgba(200,164,107,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                        <i class="bi @s.icon" style="font-size:20px;color:@s.color;"></i>
+                    </div>
+                    <div style="font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:4px;">@s.n</div>
+                    <div style="font-size:11px;color:var(--navy-muted);text-transform:uppercase;letter-spacing:0.5px;">@s.label</div>
+                </div>
+            }
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:24px;">
+
+            <!-- ── Recent Deals ─────────────────────────────── -->
+            <div class="lux-card" style="overflow:hidden;padding:0;">
+                <div style="padding:24px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <p class="lux-caption" style="margin-bottom:2px;">Latest Activity</p>
+                        <h3 style="font-size:1rem;font-weight:700;">Recent Deals</h3>
+                    </div>
+                    <span style="font-size:12px;color:var(--navy-muted);">@Model.TotalDeals total</span>
+                </div>
+
+                @if (Model.RecentDeals == null || !Model.RecentDeals.Any())
+                {
+                    <div style="padding:48px;text-align:center;color:var(--navy-muted);">
+                        <i class="bi bi-briefcase" style="font-size:36px;display:block;margin-bottom:12px;color:var(--border);"></i>
+                        No deals yet.
+                    </div>
+                }
+                else
+                {
+                    <table class="lux-table">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Buyer</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var deal in Model.RecentDeals)
+                            {
+                                var statusColor = deal.Status.ToString() switch {
+                                    "Approved"  => "#2E7D32",
+                                    "Rejected"  => "#B71C1C",
+                                    "Cancelled" => "#E65100",
+                                    "Submitted" => "#1565C0",
+                                    _           => "#64748B"
+                                };
+                                var statusBg = deal.Status.ToString() switch {
+                                    "Approved"  => "#dcfce7",
+                                    "Rejected"  => "#fee2e2",
+                                    "Cancelled" => "#ffedd5",
+                                    "Submitted" => "#dbeafe",
+                                    _           => "#f1f5f9"
+                                };
+                                <tr>
+                                    <td>
+                                        <div style="font-weight:600;font-size:13px;">@deal.Property?.Title</div>
+                                        <div style="font-size:11px;color:var(--navy-muted);">@deal.Property?.Location</div>
+                                    </td>
+                                    <td style="font-size:13px;">@deal.Buyer?.FullName</td>
+                                    <td style="font-size:12px;color:var(--navy-muted);">@deal.Date.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        <span style="padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;
+                                                     background:@statusBg;color:@statusColor;">
+                                            @deal.Status
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (deal.Status == PropAi.Data.Enum.DealStatus.Submitted)
+                                        {
+                                            <div style="display:flex;gap:6px;">
+                                                <form asp-action="UpdateDealStatus" method="post" style="display:inline;">
+                                                    <input type="hidden" name="dealId" value="@deal.Id" />
+                                                    <input type="hidden" name="status" value="@PropAi.Data.Enum.DealStatus.Approved" />
+                                                    <button type="submit" class="btn-lux btn-lux-sm"
+                                                            style="padding:6px 14px;background:#dcfce7;color:#2E7D32;font-size:11px;">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                </form>
+                                                <form asp-action="UpdateDealStatus" method="post" style="display:inline;">
+                                                    <input type="hidden" name="dealId" value="@deal.Id" />
+                                                    <input type="hidden" name="status" value="@PropAi.Data.Enum.DealStatus.Rejected" />
+                                                    <button type="submit" class="btn-lux btn-lux-sm"
+                                                            style="padding:6px 14px;background:#fee2e2;color:#B71C1C;font-size:11px;">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+
+            <!-- ── Quick Links Sidebar ───────────────────────── -->
+            <div style="display:flex;flex-direction:column;gap:16px;">
+
+                <!-- Nav Cards -->
+                @foreach (var link in new[] {
+                    new { title="All Listings",  desc="View & manage all properties", icon="bi-houses",     action="Listings",  color="var(--gold)"   },
+                    new { title="Clients",        desc="Buyers and sellers overview",  icon="bi-people",    action="Clients",   color="#1565C0"       },
+                    new { title="Reports",        desc="Deal analytics & revenue",     icon="bi-bar-chart", action="Reports",   color="#2E7D32"       },
+                })
+                {
+                    <a asp-action="@link.action"
+                       style="display:flex;align-items:center;gap:16px;padding:20px 24px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);text-decoration:none;transition:var(--transition);"
+                       onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='var(--shadow-md)'"
+                       onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='var(--shadow-sm)'">
+                        <div style="width:44px;height:44px;border-radius:12px;background:rgba(200,164,107,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi @link.icon" style="font-size:20px;color:@link.color;"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight:700;font-size:14px;color:var(--navy);">@link.title</div>
+                            <div style="font-size:12px;color:var(--navy-muted);margin-top:2px;">@link.desc</div>
+                        </div>
+                        <i class="bi bi-arrow-right" style="margin-left:auto;color:var(--border);font-size:14px;"></i>
+                    </a>
+                }
+
+                <!-- Pending Alert -->
+                @if (Model.PendingDeals > 0)
+                {
+                    <div style="background:linear-gradient(135deg,var(--navy),#2D3E50);border-radius:var(--radius);padding:24px;">
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                            <i class="bi bi-exclamation-circle" style="color:var(--gold);font-size:20px;"></i>
+                            <div style="font-weight:700;color:var(--white);font-size:14px;">Action Required</div>
+                        </div>
+                        <div style="color:rgba(255,255,255,0.65);font-size:13px;margin-bottom:16px;line-height:1.6;">
+                            You have <strong style="color:var(--gold);">@Model.PendingDeals</strong> pending
+                            deal@(Model.PendingDeals > 1 ? "s" : "") awaiting your review.
+                        </div>
+                        <a asp-action="Index" class="btn-lux btn-lux-gold btn-lux-sm" style="width:100%;justify-content:center;">
+                            Review Now
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

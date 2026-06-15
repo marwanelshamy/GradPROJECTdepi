@@ -1,0 +1,236 @@
+﻿@model List<PropAi.Models.Property>
+@{
+    ViewData["Title"] = "Properties";
+    var loc = Context.Request.Query["location"].ToString();
+    var typ = Context.Request.Query["type"].ToString();
+    var mn  = Context.Request.Query["minPrice"].ToString();
+    var mx  = Context.Request.Query["maxPrice"].ToString();
+    bool isFiltered = !string.IsNullOrEmpty(loc) || !string.IsNullOrEmpty(typ)
+                   || !string.IsNullOrEmpty(mn)  || !string.IsNullOrEmpty(mx);
+}
+
+<div style="background:var(--bg);min-height:100vh;">
+
+    <!-- ── Top Bar ── -->
+    <div style="background:var(--white);border-bottom:1px solid var(--border);padding:14px 0;">
+        <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+            <div>
+                <span style="font-size:13px;color:var(--navy-muted);">
+                    <strong style="color:var(--navy);">@Model.Count</strong> properties found
+                    @if (!string.IsNullOrEmpty(loc)) { <text>in <strong>@loc</strong></text> }
+                </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                @if (isFiltered)
+                {
+                    <a asp-action="Index" style="font-size:12px;color:var(--gold-dark);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:4px;">
+                        <i class="bi bi-x-circle"></i> Clear filters
+                    </a>
+                }
+                @if (User.IsInRole("Seller"))
+                {
+                    <a asp-action="Create" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>List Property
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="wrap" style="padding-top:28px;padding-bottom:64px;">
+        <div style="display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start;">
+
+            <!-- ══ SIDEBAR ══════════════════════════════════════ -->
+            <aside>
+                <form method="get" asp-action="Index">
+
+                    <div class="card" style="padding:0;overflow:hidden;position:sticky;top:80px;">
+
+                        <!-- Header -->
+                        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-size:13px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:6px;">
+                                <i class="bi bi-sliders" style="color:var(--gold);"></i> Filters
+                            </span>
+                            @if (isFiltered)
+                            {
+                                <a asp-action="Index" style="font-size:11px;color:var(--gold-dark);text-decoration:none;font-weight:600;">Reset</a>
+                            }
+                        </div>
+
+                        <div style="padding:20px;">
+
+                            <!-- Location -->
+                            <div class="filter-section">
+                                <div class="filter-title">Location</div>
+                                <div style="position:relative;">
+                                    <i class="bi bi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--navy-muted);font-size:12px;"></i>
+                                    <input name="location" value="@loc" class="field" style="padding-left:30px;font-size:13px;" placeholder="City or area..." />
+                                </div>
+                            </div>
+
+                            <!-- Type -->
+                            <div class="filter-section">
+                                <div class="filter-title">Property Type</div>
+                                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                                    @foreach (var qt in new[]{new{l="Apartment",v="0"},new{l="Villa",v="1"},new{l="Duplex",v="2"},new{l="Penthouse",v="3"},new{l="Studio",v="4"},new{l="Townhouse",v="5"}})
+                                    {
+                                        <label style="cursor:pointer;">
+                                            <input type="radio" name="type" value="@qt.v" style="display:none;"
+                                                   @(typ == qt.v ? "checked" : "") />
+                                            <span style="display:inline-block;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;border:1.5px solid @(typ==qt.v ? "var(--navy)" : "var(--border)");background:@(typ==qt.v ? "var(--navy)" : "transparent");color:@(typ==qt.v ? "var(--white)" : "var(--navy-muted)");transition:var(--transition);cursor:pointer;">
+                                                @qt.l
+                                            </span>
+                                        </label>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Price Range -->
+                            <div class="filter-section">
+                                <div class="filter-title">Price Range (EGP)</div>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                    <div>
+                                        <div style="font-size:10px;color:var(--navy-muted);margin-bottom:4px;">Min</div>
+                                        <input name="minPrice" value="@mn" type="number" class="field" style="font-size:12px;padding:8px 10px;" placeholder="0" />
+                                    </div>
+                                    <div>
+                                        <div style="font-size:10px;color:var(--navy-muted);margin-bottom:4px;">Max</div>
+                                        <input name="maxPrice" value="@mx" type="number" class="field" style="font-size:12px;padding:8px 10px;" placeholder="Any" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit -->
+                            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+                                <i class="bi bi-search me-2"></i>Apply Filters
+                            </button>
+
+                        </div>
+                    </div>
+
+                </form>
+
+                <!-- AI Match CTA -->
+                <div style="background:var(--navy);border-radius:var(--radius-lg);padding:20px;margin-top:16px;text-align:center;">
+                    <i class="bi bi-stars" style="font-size:22px;color:var(--gold);display:block;margin-bottom:10px;"></i>
+                    <div style="color:var(--white);font-weight:700;font-size:13px;margin-bottom:6px;">AI Property Match</div>
+                    <div style="color:rgba(255,255,255,0.5);font-size:12px;margin-bottom:14px;line-height:1.5;">Let AI find properties that match your lifestyle.</div>
+                    <a asp-controller="AIRecommendation" asp-action="Step1" class="btn btn-gold btn-sm" style="width:100%;justify-content:center;">Get Matched</a>
+                </div>
+            </aside>
+
+            <!-- ══ LISTINGS ══════════════════════════════════════ -->
+            <div>
+
+                <!-- Map -->
+                <div class="card" style="margin-bottom:20px;overflow:hidden;">
+                    <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+                        <span style="font-size:12px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:6px;">
+                            <i class="bi bi-map" style="color:var(--gold);"></i> Map View
+                        </span>
+                        <span style="font-size:11px;color:var(--navy-muted);">@Model.Count properties</span>
+                    </div>
+                    <div id="map-all" style="height:280px;">
+                        @foreach (var p in Model)
+                        {
+                            <div data-marker data-lat="@p.Lat" data-lng="@p.Lng"
+                                 data-title="@p.Title" data-price="EGP @p.Price.ToString("N0")"
+                                 data-type="@p.Type" data-url="@Url.Action("Details","Property",new{id=p.Id})"
+                                 style="display:none;"></div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                @if (!Model.Any())
+                {
+                    <div class="card" style="padding:64px;text-align:center;">
+                        <i class="bi bi-house-slash" style="font-size:44px;color:var(--border-2);display:block;margin-bottom:16px;"></i>
+                        <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">No properties found</h3>
+                        <p style="color:var(--navy-muted);font-size:13px;margin-bottom:20px;">Try adjusting your filters</p>
+                        <a asp-action="Index" class="btn btn-primary btn-sm">Reset Filters</a>
+                    </div>
+                }
+                else
+                {
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;">
+                        @foreach (var p in Model)
+                        {
+                            <div class="prop-card card-hover">
+                                <div class="prop-card-img-wrap">
+                                    @if (p.Images != null && p.Images.Any())
+                                    { <img src="@p.Images.First().ImagePath" class="prop-card-img" alt="@p.Title" /> }
+                                    else
+                                    { <div style="height:200px;background:var(--bg-2);display:flex;align-items:center;justify-content:center;"><i class="bi bi-house" style="font-size:36px;color:var(--border-2);"></i></div> }
+
+                                    <span class="prop-card-badge">@p.Type</span>
+
+                                    @if ((DateTime.Now - p.CreatedAt).TotalDays < 7)
+                                    { <span class="prop-card-badge prop-card-badge-gold" style="left:auto;right:12px;">New</span> }
+
+                                    @if (User.Identity.IsAuthenticated)
+                                    {
+                                        <form asp-controller="Wishlist" asp-action="Toggle" method="post"
+                                              style="position:absolute;top:12px;right:@((DateTime.Now - p.CreatedAt).TotalDays < 7 ? "52px" : "12px")">
+                                            <input type="hidden" name="propertyId" value="@p.Id" />
+                                            <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                            <button type="submit" class="prop-card-wishlist"><i class="bi bi-heart"></i></button>
+                                        </form>
+                                    }
+                                </div>
+                                <div class="prop-card-body">
+                                    <div class="prop-card-location"><i class="bi bi-geo-alt me-1"></i>@p.Location</div>
+                                    <div class="prop-card-title">@p.Title</div>
+                                    <div class="prop-card-specs">
+                                        <span class="prop-card-spec"><i class="bi bi-aspect-ratio"></i> @p.Area m²</span>
+                                        @if (p.CompanyProject?.DeveloperCompany != null)
+                                        { <span class="prop-card-spec"><i class="bi bi-building"></i> @p.CompanyProject.DeveloperCompany.Name</span> }
+                                    </div>
+                                    <div class="prop-card-footer">
+                                        <div class="t-price">EGP @p.Price.ToString("N0")</div>
+                                        <div style="display:flex;gap:6px;align-items:center;">
+                                            <form asp-controller="Compare" asp-action="Add" method="post">
+                                                <input type="hidden" name="propertyId" value="@p.Id" />
+                                                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                                <button type="submit" title="Compare"
+                                                        style="width:28px;height:28px;border-radius:6px;border:1.5px solid var(--border);background:var(--white);color:var(--navy-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);font-size:12px;"
+                                                        onmouseover="this.style.borderColor='var(--navy)';this.style.color='var(--navy)'"
+                                                        onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--navy-muted)'">
+                                                    <i class="bi bi-bar-chart-steps"></i>
+                                                </button>
+                                            </form>
+                                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-primary btn-sm">View →</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="~/css/map.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="~/js/map.js"></script>
+    <script>
+        // Highlight selected type chip on click
+        document.querySelectorAll('input[name="type"]').forEach(r => {
+            r.addEventListener('change', () => {
+                document.querySelectorAll('input[name="type"]').forEach(o => {
+                    var s = o.nextElementSibling;
+                    if (o.checked) {
+                        s.style.background = 'var(--navy)'; s.style.color = 'var(--white)'; s.style.borderColor = 'var(--navy)';
+                    } else {
+                        s.style.background = 'transparent'; s.style.color = 'var(--navy-muted)'; s.style.borderColor = 'var(--border)';
+                    }
+                });
+            });
+        });
+    </script>
+}

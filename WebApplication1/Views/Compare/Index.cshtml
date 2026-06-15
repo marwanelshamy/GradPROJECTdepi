@@ -1,0 +1,111 @@
+﻿@model PropAi.ViewModels.Compare.CompareViewModel
+@{
+    ViewData["Title"] = "Compare Properties";
+    var rows = new[] {
+        new { label="Price",     icon="bi-cash-coin"    },
+        new { label="Type",      icon="bi-tag"          },
+        new { label="Area",      icon="bi-aspect-ratio" },
+        new { label="Location",  icon="bi-geo-alt"      },
+        new { label="Developer", icon="bi-building"     },
+        new { label="Listed",    icon="bi-calendar3"    },
+    };
+}
+
+<div style="background:var(--white);border-bottom:1px solid var(--border);padding:24px 0;">
+    <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+            <p class="t-label" style="margin-bottom:4px;">Side by Side</p>
+            <h1 style="font-family:var(--font-serif);font-size:1.5rem;font-weight:400;">Compare Properties</h1>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <form asp-action="Clear" method="post">
+                <button type="submit" class="btn btn-ghost btn-sm"><i class="bi bi-x-circle me-1"></i>Clear All</button>
+            </form>
+            <a asp-controller="Property" asp-action="Index" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>Add Property
+            </a>
+        </div>
+    </div>
+</div>
+
+<div style="background:var(--bg);padding:32px 0 72px;">
+    <div class="wrap">
+
+        @if (Model.Properties == null || !Model.Properties.Any())
+        {
+            <div class="card" style="padding:80px;text-align:center;max-width:440px;margin:0 auto;">
+                <i class="bi bi-bar-chart-steps" style="font-size:40px;color:var(--border-2);display:block;margin-bottom:16px;"></i>
+                <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Nothing to compare yet</h3>
+                <p style="color:var(--navy-muted);font-size:13px;margin-bottom:20px;">Browse listings and click the compare icon on any property.</p>
+                <a asp-controller="Property" asp-action="Index" class="btn btn-primary btn-sm">Browse Properties</a>
+            </div>
+        }
+        else
+        {
+            <!-- Property header cards -->
+            <div class="card" style="overflow:hidden;margin-bottom:2px;">
+                <div style="display:grid;grid-template-columns:180px repeat(@Model.Properties.Count,1fr);">
+                    <div style="padding:20px;background:var(--bg);border-right:1px solid var(--border);"></div>
+                    @foreach (var p in Model.Properties)
+                    {
+                        <div style="padding:20px;border-right:1px solid var(--border);text-align:center;@(Model.Properties.IndexOf(p)==Model.Properties.Count-1?"border-right:none;":"")">
+                            @if (p.Images != null && p.Images.Any())
+                            { <img src="@p.Images.First().ImagePath" style="width:100%;height:140px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:12px;" /> }
+                            else
+                            { <div style="height:140px;background:var(--bg-2);border-radius:var(--radius-sm);margin-bottom:12px;"></div> }
+                            <div style="font-weight:700;font-size:13px;color:var(--navy);margin-bottom:4px;line-height:1.3;">@p.Title</div>
+                            <div style="font-size:11px;color:var(--gold-dark);margin-bottom:10px;">@p.Location</div>
+                            <div style="display:flex;gap:6px;justify-content:center;">
+                                <a asp-controller="Property" asp-action="Details" asp-route-id="@p.Id" class="btn btn-primary btn-sm" style="font-size:11px;padding:5px 12px;">View</a>
+                                <form asp-action="Remove" method="post">
+                                    <input type="hidden" name="propertyId" value="@p.Id" />
+                                    <button type="submit" class="btn btn-ghost btn-sm" style="font-size:11px;padding:5px 10px;color:#C62828;"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Comparison rows -->
+            @foreach (var row in rows)
+            {
+                <div class="card" style="overflow:hidden;margin-bottom:2px;">
+                    <div style="display:grid;grid-template-columns:180px repeat(@Model.Properties.Count,1fr);">
+                        <div style="padding:16px 20px;background:var(--bg);border-right:1px solid var(--border);display:flex;align-items:center;gap:8px;">
+                            <i class="bi @row.icon" style="font-size:13px;color:var(--gold);"></i>
+                            <span style="font-size:11px;font-weight:700;color:var(--navy-muted);text-transform:uppercase;letter-spacing:0.5px;">@row.label</span>
+                        </div>
+                        @foreach (var p in Model.Properties)
+                        {
+                            var val = row.label switch {
+                                "Price"     => "EGP " + p.Price.ToString("N0"),
+                                "Type"      => p.Type.ToString(),
+                                "Area"      => p.Area + " m²",
+                                "Location"  => p.Location,
+                                "Developer" => p.CompanyProject?.DeveloperCompany?.Name ?? "—",
+                                "Listed"    => p.CreatedAt.ToString("MMM yyyy"),
+                                _           => "—"
+                            };
+                            bool isPrice = row.label == "Price";
+                            bool isLast  = Model.Properties.IndexOf(p) == Model.Properties.Count - 1;
+                            <div style="padding:16px 20px;border-right:1px solid var(--border);text-align:center;@(isLast?"border-right:none;":"")">
+                                <span style="font-size:@(isPrice?"1rem":"13px");font-weight:@(isPrice?"700":"500");color:@(isPrice?"var(--navy)":"var(--navy-muted)");">@val</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Add more slot -->
+            @if (Model.Properties.Count < 3)
+            {
+                <div style="margin-top:16px;padding:24px;border:2px dashed var(--border);border-radius:var(--radius-lg);text-align:center;">
+                    <i class="bi bi-plus-circle" style="font-size:24px;color:var(--border-2);display:block;margin-bottom:8px;"></i>
+                    <div style="font-size:13px;color:var(--navy-muted);margin-bottom:12px;">Add @(3-Model.Properties.Count) more @(3-Model.Properties.Count==1?"property":"properties")</div>
+                    <a asp-controller="Property" asp-action="Index" class="btn btn-outline btn-sm">Browse</a>
+                </div>
+            }
+        }
+    </div>
+</div>

@@ -1,0 +1,87 @@
+﻿@model PropAi.ViewModels.AIRecommendation.RecommendationResultViewModel
+@{ ViewData["Title"] = "AI Recommendations"; }
+
+<!-- Header -->
+<div style="background:var(--white);border-bottom:1px solid var(--border);padding:24px 0;">
+    <div class="wrap">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+            <div>
+                <p class="t-label" style="margin-bottom:6px;">AI Property Match</p>
+                <div class="gold-line" style="margin-bottom:12px;"></div>
+                <h1 style="font-family:var(--font-serif);font-size:1.6rem;font-weight:400;">Your Personalised Results</h1>
+                <!-- Criteria chips -->
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;">
+                    <span class="tag tag-navy"><i class="bi bi-cash-coin me-1"></i>EGP @Model.MinBudget.ToString("N0") – @Model.MaxBudget.ToString("N0")</span>
+                    <span class="tag tag-navy"><i class="bi bi-house-heart me-1"></i>@Model.Lifestyle</span>
+                    <span class="tag tag-navy"><i class="bi bi-bullseye me-1"></i>@Model.Purpose</span>
+                    @foreach (var a in Model.PreferredAreas.Take(3))
+                    { <span class="tag"><i class="bi bi-geo-alt me-1"></i>@a</span> }
+                </div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:2rem;font-weight:800;color:var(--gold);letter-spacing:-0.03em;">@Model.Recommendations.Count</div>
+                <div style="font-size:11px;color:var(--navy-muted);text-transform:uppercase;letter-spacing:0.5px;">Matches Found</div>
+                <a asp-action="Reset" class="btn btn-outline btn-sm" style="margin-top:10px;">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Start Over
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="background:var(--bg);padding:36px 0 72px;">
+    <div class="wrap">
+
+        @if (!Model.Recommendations.Any())
+        {
+            <div class="card" style="padding:72px;text-align:center;">
+                <i class="bi bi-emoji-neutral" style="font-size:44px;color:var(--border-2);display:block;margin-bottom:16px;"></i>
+                <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">No matches found</h3>
+                <p style="color:var(--navy-muted);font-size:13px;margin-bottom:20px;">Try adjusting your criteria for better results.</p>
+                <a asp-action="Reset" class="btn btn-gold">Try Again</a>
+            </div>
+        }
+        else
+        {
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;">
+                @foreach (var r in Model.Recommendations)
+                {
+                    <div class="prop-card card-hover" style="position:relative;">
+                        <!-- Match Score Ring -->
+                        <div style="position:absolute;top:12px;right:12px;z-index:3;width:48px;height:48px;border-radius:50%;background:var(--white);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid @(r.MatchPercentage >= 80 ? "var(--gold)" : "var(--border)");">
+                            <div style="font-size:13px;font-weight:800;color:@(r.MatchPercentage >= 80 ? "var(--gold-dark)" : "var(--navy)");">@r.MatchPercentage%</div>
+                        </div>
+
+                        <div class="prop-card-img-wrap">
+                            @if (!string.IsNullOrEmpty(r.ImagePath))
+                            { <img src="@r.ImagePath" class="prop-card-img" alt="@r.Title" /> }
+                            else
+                            { <div style="height:200px;background:var(--bg-2);display:flex;align-items:center;justify-content:center;"><i class="bi bi-house" style="font-size:36px;color:var(--border-2);"></i></div> }
+                            <span class="prop-card-badge">@r.Type</span>
+                        </div>
+
+                        <div class="prop-card-body">
+                            <!-- Match bar -->
+                            <div style="height:3px;background:var(--border);border-radius:2px;margin-bottom:12px;overflow:hidden;">
+                                <div style="height:100%;width:@r.MatchPercentage%;background:var(--gold);border-radius:2px;transition:width 0.8s ease;"></div>
+                            </div>
+                            <div class="prop-card-location"><i class="bi bi-geo-alt me-1"></i>@r.Location</div>
+                            <div class="prop-card-title">@r.Title</div>
+                            <div class="prop-card-specs">
+                                <span class="prop-card-spec"><i class="bi bi-aspect-ratio"></i> @r.Area m²</span>
+                                @if (!string.IsNullOrEmpty(r.CompanyName))
+                                { <span class="prop-card-spec"><i class="bi bi-building"></i> @r.CompanyName</span> }
+                            </div>
+                            <div class="prop-card-footer">
+                                <div class="t-price">EGP @r.Price.ToString("N0")</div>
+                                <a asp-controller="Property" asp-action="Details" asp-route-id="@r.PropertyId"
+                                   class="btn btn-primary btn-sm">View →</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+    </div>
+</div>

@@ -1,0 +1,45 @@
+@model PropAi.ViewModels.DeveloperCompany.CompanyDirectoryViewModel
+
+@{
+    ViewData["Title"] = "Developer Companies";
+}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-4">Developer Companies</h2>
+
+    <!-- Search / Filter -->
+    <form method="get" asp-action="Index" class="row g-2 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="name" value="@Model.SearchQuery"
+                   class="form-control" placeholder="Search by name..." />
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="hq" value="@Model.FilterByHQ"
+                   class="form-control" placeholder="Filter by HQ city..." />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i> Search
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary ms-1">Clear</a>
+        </div>
+    </form>
+
+    @if (Model.Companies.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var company in Model.Companies)
+            {
+                <div class="col">
+                    @await Html.PartialAsync("_CompanyCard", company)
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info mt-3">No companies found matching your search.</div>
+    }
+
+</div>

@@ -1,0 +1,48 @@
+﻿@model List<PropAi.ViewModels.Messages.MessageViewModel>
+@{ ViewData["Title"] = "Messages"; }
+
+<div style="background:var(--navy);padding:48px 0 32px;">
+    <div class="lux-container">
+        <p class="lux-caption" style="color:var(--gold);">Communications</p>
+        <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:400;color:var(--white);margin-top:8px;">
+            Inbox
+        </h1>
+    </div>
+</div>
+
+<div style="background:var(--beige);padding:40px 0 80px;margin-top:-20px;">
+    <div class="lux-container" style="max-width:760px;">
+
+        @if (!Model.Any())
+        {
+            <div class="lux-card" style="padding:80px;text-align:center;">
+                <i class="bi bi-chat-dots" style="font-size:48px;color:var(--border);display:block;margin-bottom:20px;"></i>
+                <h3 style="font-family:'Playfair Display',serif;font-weight:400;margin-bottom:10px;">No messages yet</h3>
+                <p style="color:var(--navy-muted);">Your conversations will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="lux-card" style="overflow:hidden;padding:0;">
+                @foreach (var m in Model)
+                {
+                    <a asp-controller="Messages" asp-action="Conversation"
+                       asp-route-receiverId="@m.ReceiverId"
+                       style="display:flex;align-items:center;gap:16px;padding:20px 24px;border-bottom:1px solid var(--border);text-decoration:none;transition:0.2s ease;"
+                       onmouseover="this.style.background='var(--beige)'"
+                       onmouseout="this.style.background='var(--white)'">
+                        <div style="width:46px;height:46px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;font-size:18px;flex-shrink:0;">
+                            @m.SenderName?.Substring(0, 1).ToUpper()
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:3px;">@m.SenderName</div>
+                            <div style="font-size:13px;color:var(--navy-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@m.Content</div>
+                        </div>
+                        <div style="font-size:11px;color:var(--navy-muted);flex-shrink:0;">@m.SentAt.ToString("dd MMM")</div>
+                    </a>
+                }
+            </div>
+        }
+
+    </div>
+</div>
